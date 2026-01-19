@@ -1,0 +1,56 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-md-8 col-lg-6">
+        
+        {% if active_entry %}
+        <div class="card border-success mb-3 text-center">
+            <div class="card-header bg-success text-white">
+                CURRENT STATUS: ON THE CLOCK
+            </div>
+            <div class="card-body py-5">
+                <h2 class="card-title">{{ active_entry.project.name }}</h2>
+                <p class="card-text text-muted">Started: {{ active_entry.start_time|time:"H:i" }}</p>
+                
+                <a href="{% url 'clock_out' active_entry.id %}" class="btn btn-danger btn-xl w-100 mt-3 shadow">
+                    🛑 STOP & CLOCK OUT
+                </a>
+            </div>
+        </div>
+
+        {% else %}
+        <h3 class="mb-3 text-center">Select a Job to Start</h3>
+        <div class="list-group">
+            {% for project in projects %}
+            <a href="{% url 'clock_in' project.id %}" class="list-group-item list-group-item-action d-flex justify-content-between align-items-center py-3">
+                <span class="h5 mb-0">{{ project.name }}</span>
+                <span class="badge bg-primary rounded-pill">START ⏱️</span>
+            </a>
+            {% empty %}
+            <div class="alert alert-warning text-center">
+                No active projects found. Ask your manager to add one!
+            </div>
+            {% endfor %}
+        </div>
+        {% endif %}
+
+    </div>
+</div>
+
+{% if user.is_staff %}
+<hr class="my-5">
+<div class="card border-primary">
+    <div class="card-header bg-primary text-white">
+        🔒 Manager Controls
+    </div>
+    <div class="card-body">
+        <h5 class="card-title">Accounting Sync</h5>
+        <p class="card-text">Bundle all completed time cards and export to JSON.</p>
+        <a href="{% url 'export_timesheets' %}" class="btn btn-dark" target="_blank">
+            📤 Run Batch Export
+        </a>
+    </div>
+</div>
+{% endif %}
+{% endblock %}

@@ -1,0 +1,41 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-md-8 col-lg-6">
+        <div class="card">
+            <div class="card-header bg-primary text-white">
+                Submit Time Card
+            </div>
+            <div class="card-body">
+                <h4 class="card-title mb-4">{{ entry.project.name }}</h4>
+                
+                <form method="post">
+                    {% csrf_token %}
+                    
+                    {% if entry.project.custom_fields_schema %}
+                        <div class="alert alert-info">
+                            Please answer the site requirements below.
+                        </div>
+                        
+                        {% for field in entry.project.custom_fields_schema %}
+                        <div class="mb-3">
+                            <label class="form-label fw-bold">{{ field.label }}</label>
+                            
+                            {% if field.type == 'text' %}
+                                <input type="text" name="custom_{{ field.id }}" class="form-control" required>
+                            {% elif field.type == 'number' %}
+                                <input type="number" name="custom_{{ field.id }}" class="form-control" required>
+                            {% endif %}
+                        </div>
+                        {% endfor %}
+                    {% endif %}
+                    
+                    <button type="submit" class="btn btn-success w-100 btn-lg mt-3">Confirm Submission</button>
+                    <a href="{% url 'dashboard' %}" class="btn btn-outline-secondary w-100 mt-2">Cancel</a>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
